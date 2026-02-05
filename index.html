@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>For Olivia</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Georgia', serif;
+  background: linear-gradient(135deg, #1a0a1a 0%, #2d1f3d 50%, #1a0a2e 100%);
+  color: #fff;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Chat background */
+.chat-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+.chat-scroll {
+  position: absolute;
+  width: 100%;
+  animation: scrollUp 300s linear infinite;
+}
+.chat-scroll .msg {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: rgba(255,255,255,0.12);
+  line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.chat-scroll .msg.olivia { color: rgba(255,182,193,0.15); }
+.chat-scroll .msg.marcus { color: rgba(173,216,230,0.15); }
+@keyframes scrollUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+/* Floating hearts */
+.hearts-container {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.heart {
+  position: absolute;
+  font-size: 24px;
+  animation: floatHeart 15s ease-in-out infinite;
+  opacity: 0.6;
+}
+@keyframes floatHeart {
+  0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+
+/* Cupids */
+.cupid {
+  position: absolute;
+  font-size: 40px;
+  animation: floatCupid 20s ease-in-out infinite;
+  opacity: 0.5;
+}
+@keyframes floatCupid {
+  0% { transform: translateX(-100px) translateY(50vh); }
+  50% { transform: translateX(calc(100vw + 100px)) translateY(30vh); }
+  100% { transform: translateX(-100px) translateY(50vh); }
+}
+
+/* Main content */
+.content {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+}
+
+/* Opening section */
+.opening {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+.opening h1 {
+  font-size: clamp(3rem, 12vw, 8rem);
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  animation: fadeInUp 2s ease-out;
+  background: linear-gradient(135deg, #ff6b9d, #ffa07a, #ff6b9d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+.opening .subtitle {
+  font-size: clamp(1rem, 4vw, 1.5rem);
+  color: rgba(255,255,255,0.7);
+  margin-top: 20px;
+  animation: fadeInUp 2s ease-out 0.5s both;
+}
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  animation: bounce 2s infinite;
+  font-size: 2rem;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+/* Photo sections */
+.photo-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+.photo-card {
+  max-width: 500px;
+  width: 90%;
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  transform: rotate(var(--rotate, 0deg));
+  animation: floatCard 6s ease-in-out infinite;
+}
+.photo-card img {
+  width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+.photo-card .heart-burst {
+  text-align: center;
+  padding: 15px 0 5px;
+  font-size: 1.5rem;
+}
+@keyframes floatCard {
+  0%, 100% { transform: rotate(var(--rotate, 0deg)) translateY(0); }
+  50% { transform: rotate(var(--rotate, 0deg)) translateY(-10px); }
+}
+
+/* Map section */
+.map-section {
+  min-height: 100vh;
+  padding: 60px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.map-section h2 {
+  font-size: clamp(2rem, 6vw, 3rem);
+  margin-bottom: 30px;
+  text-align: center;
+  background: linear-gradient(135deg, #ff6b9d, #ffa07a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#map {
+  width: 90%;
+  max-width: 800px;
+  height: 400px;
+  border-radius: 20px;
+  border: 3px solid rgba(255,107,157,0.5);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+}
+.city-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
+  margin-top: 30px;
+}
+.city-tag {
+  background: linear-gradient(135deg, #ff6b9d, #ff8a80);
+  padding: 10px 25px;
+  border-radius: 25px;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Closing section */
+.closing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: radial-gradient(ellipse at center, rgba(255,107,157,0.2) 0%, transparent 70%);
+}
+.closing h2 {
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.4;
+  max-width: 800px;
+  background: linear-gradient(135deg, #fff, #ffb6c1, #fff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: pulse 3s ease-in-out infinite;
+}
+.closing .hearts-final {
+  font-size: 3rem;
+  margin-top: 40px;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* Scroll cupid */
+.scroll-cupid {
+  position: fixed;
+  font-size: 60px;
+  z-index: 50;
+  pointer-events: none;
+  transition: transform 0.1s ease-out;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+/* Music control */
+.music-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 100;
+  background: rgba(255,107,157,0.8);
+  border: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.music-btn:hover { transform: scale(1.1); }
+
+/* Start overlay */
+.start-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(135deg, #1a0a1a 0%, #2d1f3d 100%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+.start-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.start-overlay h1 {
+  font-size: clamp(2rem, 8vw, 4rem);
+  margin-bottom: 30px;
+  background: linear-gradient(135deg, #ff6b9d, #ffa07a, #ff6b9d);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.start-btn {
+  background: linear-gradient(135deg, #ff6b9d, #ff8a80);
+  border: none;
+  padding: 20px 50px;
+  font-size: 1.3rem;
+  color: #fff;
+  border-radius: 50px;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(255,107,157,0.4);
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.start-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 15px 40px rgba(255,107,157,0.5);
+}
+</style>
+</head>
+<body>
+
+<!-- Start overlay -->
+<div class="start-overlay" id="startOverlay">
+  <h1>A Valentine for Olivia</h1>
+  <p style="color: rgba(255,255,255,0.7); margin-bottom: 30px; font-size: 1.1rem;">Tap to begin</p>
+  <button class="start-btn" onclick="startExperience()">Open My Heart</button>
+</div>
+
+<!-- Chat background -->
+<div class="chat-container">
+  <div class="chat-scroll" id="chatScroll"></div>
+</div>
+
+<!-- Floating hearts -->
+<div class="hearts-container" id="heartsContainer"></div>
+
+<!-- Main content -->
+<div class="content">
+  <!-- Opening -->
+  <section class="opening">
+    <h1>Olivia</h1>
+    <p class="subtitle">Every message, every moment, every memory...</p>
+    <div class="scroll-hint">scroll down</div>
+  </section>
+
+  <!-- Photo sections -->
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 2deg;">
+      <img src="0031_%23%23%23%20copy.jpg" alt="Us">
+      <div class="heart-burst">being us</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: -1deg;">
+      <img src="0034_%23%23%23%20copy.jpg" alt="Us">
+      <div class="heart-burst">together</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 3deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.41.57.jpeg" alt="Us">
+      <div class="heart-burst">always</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: -2deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.42.35.jpeg" alt="Us">
+      <div class="heart-burst">and your favourite</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 1deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.42.52.jpeg" alt="Us">
+      <div class="heart-burst">adventures</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: -3deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.43.41.jpeg" alt="Us">
+      <div class="heart-burst">with you</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 2deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.44.01.jpeg" alt="Us">
+      <div class="heart-burst">BOMBACLUT!!!</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: -1deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.44.18.jpeg" alt="Us">
+      <div class="heart-burst">loving</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 2deg;">
+      <img src="WhatsApp%20Image%202026-02-05%20at%2010.44.33.jpeg" alt="Us">
+      <div class="heart-burst">living</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: -2deg;">
+      <img src="WhatsApp%20Image%202025-11-02%20at%2020.44.18.jpeg" alt="Us">
+      <div class="heart-burst">us</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 3deg;">
+      <img src="WhatsApp%20Image%202025-11-13%20at%2015.14.24.jpeg" alt="Us">
+      <div class="heart-burst">always</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: -1deg;">
+      <img src="WhatsApp%20Image%202025-11-17%20at%2003.46.42.jpeg" alt="Us">
+      <div class="heart-burst">forever</div>
+    </div>
+  </section>
+
+  <section class="photo-section">
+    <div class="photo-card" style="--rotate: 2deg;">
+      <img src="WhatsApp%20Image%202026-01-19%20at%2009.46.04.jpeg" alt="Us">
+      <div class="heart-burst">my love</div>
+    </div>
+  </section>
+
+  <!-- Map section -->
+  <section class="map-section">
+    <h2>Our Adventures</h2>
+    <div id="map"></div>
+    <div class="city-list">
+      <div class="city-tag"><span>New York</span></div>
+      <div class="city-tag"><span>Lyon</span></div>
+      <div class="city-tag"><span>London</span></div>
+      <div class="city-tag"><span>Hastings</span></div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="closing">
+    <h2>"Is this our first movie together?"</h2>
+    <div class="hearts-final">Happy Valentine's Day</div>
+  </section>
+</div>
+
+<!-- Scroll cupid -->
+<div class="scroll-cupid" id="scrollCupid">💘</div>
+
+<!-- Music button -->
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()"></button>
+
+<!-- Audio -->
+<audio id="bgMusic" loop>
+  <source src="10%20Cupid.mp3" type="audio/mpeg">
+</audio>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Chat messages (loaded from file, showing subset for performance)
+const chatMessages = [];
+
+// Hearts and cupids
+function createHearts() {
+  const container = document.getElementById('heartsContainer');
+  const hearts = ['❤️', '💕', '💗', '💖', '💘', '💝', '🩷', '🤍'];
+
+  for (let i = 0; i < 30; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.animationDelay = Math.random() * 15 + 's';
+    heart.style.animationDuration = (10 + Math.random() * 10) + 's';
+    heart.style.fontSize = (16 + Math.random() * 24) + 'px';
+    container.appendChild(heart);
+  }
+
+  // Cupids
+  for (let i = 0; i < 3; i++) {
+    const cupid = document.createElement('div');
+    cupid.className = 'cupid';
+    cupid.textContent = '';
+    cupid.style.top = (20 + Math.random() * 60) + '%';
+    cupid.style.animationDelay = (i * 7) + 's';
+    cupid.style.animationDuration = (15 + Math.random() * 10) + 's';
+    container.appendChild(cupid);
+  }
+}
+
+// Load chat from embedded data
+const chatData = `Marcus: Ola
+Olivia: Flying to Philly on the 19th, flying out of JFK on the 29th
+Olivia: Feeling a bit emo today
+Marcus: Coz its been too long between triple cooked chips
+Marcus: weather is hella emo
+Olivia: Yeah meep
+Olivia: Have you decided on Christmas yet?
+Marcus: Thinking about going back to Paris with Hope and Huw
+Olivia: Oh cutee I bet it's beautiful that time of year
+Marcus: Hope so
+Olivia: 2km done and dusted in the lido and then feast
+Marcus: Omg so jelly of the food
+Olivia: So so good
+Marcus: Let me know if you want to call
+Olivia: But thank you 🤍
+Marcus: Do you wanna call when you get home?
+Marcus: I don't mind staying up
+Olivia: I'd really love that
+Marcus: Just let me know when you wake up
+Olivia: I just woke up
+Olivia: I feel like I'm in a different century haha
+Marcus: My equivalent is when I wake up and I feel like it's my first day on earth
+Marcus: Don't rush getting up
+Marcus: when you are ready I will ride over to Finks
+Olivia: Oh! I meant to tell you, AmEx has early access
+Marcus: Great lets do one of yours and one of mine together
+Olivia: Of course 🫶
+Marcus: swaggy AF
+Olivia: Cuddling in bed
+Olivia: Scientific fact
+Olivia: Read it in The Lancet
+Marcus: 100 percent
+Olivia: Suuuuuuuper cuuuutte
+Marcus: Stay like that until tomorrow night
+Olivia: Home face washed teeth brushed in bed
+Olivia: Hope you and Sam had fun 🫶 excited to see you tomorrow
+Marcus: Epic
+Marcus: Was so lovely to catch up with him
+Olivia: Can provide tonight
+Olivia: At least your eczema pants have pockets now!
+Marcus: Great work
+Marcus: You might be part Kenyan like me
+Olivia: Good to know I have that in me at a chill pace
+Marcus: Very impressive
+Marcus: Excited to be reunited with my camera for our trip to Hastings!!!
+Olivia: Yeah excited to see you in action
+Marcus: Please doggy bag at least half
+Olivia: Oh I think it'll be gone babes
+Marcus: god I am so ready for dinner
+Olivia: Me too!
+Marcus: 100
+Marcus: You can have my egg(s) the next day
+Olivia: Thanks for a really cozy day
+Olivia: And letting me meet Huw and Hope, I really loved being part of the little unit there at the table
+Marcus: Sleep well xxxx
+Marcus: Dream of king beds
+Olivia: Meep yeah
+Marcus: Good to hear
+Olivia: How are your legs?
+Marcus: They had a very good night last night
+Marcus: I slept like a log
+Olivia: Oh good! So glad to hear
+Olivia: Yeah!
+Marcus: will be fun with 4 of us
+Olivia: Good you deserve it
+Marcus: You can be sure I'll let you know when I get the news
+Olivia: Ugh thats sooo far away it better be wild
+Marcus: It was just perfect
+Olivia: It was really really special
+Marcus: I love you
+Olivia: I love you too
+Marcus: More than triple cooked chips?
+Olivia: Hahahaha yes
+Marcus: That's serious
+Olivia: Very serious
+Marcus: Happy Valentine's Day my love
+Olivia: Happy Valentine's Day 💕`;
+
+function loadChat() {
+  const scroll = document.getElementById('chatScroll');
+  const lines = chatData.split('\n');
+  let html = '';
+
+  // Duplicate for seamless scroll
+  for (let repeat = 0; repeat < 4; repeat++) {
+    for (const line of lines) {
+      const isOlivia = line.startsWith('Olivia:');
+      const className = isOlivia ? 'olivia' : 'marcus';
+      html += `<div class="msg ${className}">${line}</div>`;
+    }
+  }
+
+  scroll.innerHTML = html;
+}
+
+// Map
+function initMap() {
+  const map = L.map('map', {
+    center: [48, -20],
+    zoom: 3,
+    zoomControl: false,
+    attributionControl: false
+  });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 19
+  }).addTo(map);
+
+  const heartIcon = L.divIcon({
+    html: '<div style="font-size: 30px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));">❤️</div>',
+    className: 'heart-marker',
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
+  });
+
+  const cities = [
+    { name: 'New York', coords: [40.7128, -74.0060] },
+    { name: 'Lyon', coords: [45.7640, 4.8357] },
+    { name: 'London', coords: [51.5074, -0.1278] },
+    { name: 'Hastings', coords: [50.8543, 0.5730] }
+  ];
+
+  cities.forEach(city => {
+    L.marker(city.coords, { icon: heartIcon })
+      .addTo(map)
+      .bindPopup(`<b style="color:#ff6b9d;">${city.name}</b><br>We were here together 💕`);
+  });
+
+  // Draw heart line connecting cities
+  const latlngs = cities.map(c => c.coords);
+  L.polyline(latlngs, {
+    color: '#ff6b9d',
+    weight: 2,
+    opacity: 0.6,
+    dashArray: '10, 10'
+  }).addTo(map);
+}
+
+// Music
+let musicPlaying = false;
+const musicBtn = document.getElementById('musicBtn');
+const bgMusic = document.getElementById('bgMusic');
+
+function toggleMusic() {
+  if (musicPlaying) {
+    bgMusic.pause();
+    musicBtn.textContent = '🔇';
+  } else {
+    bgMusic.play().catch(() => {});
+    musicBtn.textContent = '🎵';
+  }
+  musicPlaying = !musicPlaying;
+}
+
+// Start experience
+function startExperience() {
+  document.getElementById('startOverlay').classList.add('hidden');
+  bgMusic.play().catch(() => {});
+  musicPlaying = true;
+  musicBtn.textContent = '🎵';
+}
+
+// Scroll cupid
+const scrollCupid = document.getElementById('scrollCupid');
+function updateScrollCupid() {
+  const scrollPercent = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+  const cupidX = Math.sin(scrollPercent * Math.PI * 4) * (window.innerWidth * 0.3) + (window.innerWidth * 0.5) - 30;
+  const cupidY = 100 + scrollPercent * (window.innerHeight - 200);
+  scrollCupid.style.left = cupidX + 'px';
+  scrollCupid.style.top = cupidY + 'px';
+  scrollCupid.style.transform = `rotate(${Math.sin(scrollPercent * Math.PI * 8) * 20}deg)`;
+}
+window.addEventListener('scroll', updateScrollCupid);
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  createHearts();
+  loadChat();
+  initMap();
+  musicBtn.textContent = '🔇';
+  updateScrollCupid();
+});
+</script>
+</body>
+</html>
