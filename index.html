@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>For Olivia</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -113,6 +114,21 @@ body {
   margin-top: 20px;
   animation: fadeInUp 2s ease-out 0.5s both;
 }
+.flag-love {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  animation: fadeInUp 1.5s ease-out;
+}
+.flag-love .flag {
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+}
+.flag-love .heart-between {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  margin: 0 5px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
 .scroll-hint {
   position: absolute;
   bottom: 40px;
@@ -137,26 +153,68 @@ body {
   padding: 60px 20px;
 }
 .photo-card {
-  max-width: 500px;
-  width: 90%;
-  background: rgba(255,255,255,0.05);
-  border-radius: 20px;
-  padding: 20px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  max-width: 400px;
+  width: 85%;
+  background: #fefefe;
+  border-radius: 4px;
+  padding: 15px 15px 50px 15px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3), 0 15px 40px rgba(0,0,0,0.2);
   transform: rotate(var(--rotate, 0deg));
   animation: floatCard 6s ease-in-out infinite;
 }
 .photo-card img {
   width: 100%;
-  border-radius: 12px;
   display: block;
+  border: 1px solid #eee;
 }
 .photo-card .heart-burst {
   text-align: center;
-  padding: 15px 0 5px;
-  font-size: 1.5rem;
+  padding: 20px 10px 5px;
+  font-size: 1.6rem;
+  font-family: 'Caveat', cursive;
+  color: #333;
+  letter-spacing: 0.5px;
+}
+
+/* Pull quotes */
+.quote-section {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+.pull-quote {
+  max-width: 600px;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.8rem, 5vw, 2.5rem);
+  color: rgba(255,255,255,0.9);
+  line-height: 1.5;
+  padding: 30px;
+  position: relative;
+}
+.pull-quote::before,
+.pull-quote::after {
+  content: '"';
+  font-size: 4rem;
+  color: rgba(255,107,157,0.5);
+  position: absolute;
+  font-family: Georgia, serif;
+}
+.pull-quote::before {
+  top: -10px;
+  left: 10px;
+}
+.pull-quote::after {
+  bottom: -30px;
+  right: 10px;
+}
+.pull-quote .who {
+  display: block;
+  margin-top: 15px;
+  font-size: 1.2rem;
+  color: rgba(255,182,193,0.8);
 }
 @keyframes floatCard {
   0%, 100% { transform: rotate(var(--rotate, 0deg)) translateY(0); }
@@ -239,6 +297,42 @@ body {
   50% { transform: scale(1.05); }
 }
 
+/* QR Code section */
+.qr-section {
+  text-align: center;
+  margin-top: 40px;
+}
+.qr-section p {
+  font-family: 'Caveat', cursive;
+  font-size: 1.5rem;
+  color: rgba(255,255,255,0.8);
+  margin-bottom: 20px;
+}
+.qr-section img {
+  width: 180px;
+  height: 180px;
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px;
+}
+.playlist-btn {
+  display: inline-block;
+  background: #1DB954;
+  color: #fff;
+  text-decoration: none;
+  padding: 14px 30px;
+  border-radius: 30px;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 15px rgba(29,185,84,0.4);
+}
+.playlist-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(29,185,84,0.5);
+}
+
 /* Scroll cupid */
 .scroll-cupid {
   position: fixed;
@@ -309,6 +403,77 @@ body {
   transform: scale(1.05);
   box-shadow: 0 15px 40px rgba(255,107,157,0.5);
 }
+
+/* Envelope animation */
+.envelope {
+  position: relative;
+  width: 200px;
+  height: 140px;
+  margin-bottom: 30px;
+  cursor: pointer;
+}
+.envelope-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #ff8a9b, #ff6b8a);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 100px solid transparent;
+  border-right: 100px solid transparent;
+  border-top: 80px solid #ff6b8a;
+  transform-origin: top;
+  transition: transform 0.6s ease-out;
+  z-index: 3;
+}
+.envelope.open .envelope-flap {
+  transform: rotateX(180deg);
+}
+.envelope-front {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 70%;
+  background: linear-gradient(135deg, #ffb6c1, #ffa0b0);
+  border-radius: 0 0 8px 8px;
+  z-index: 2;
+}
+.envelope-heart {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 2.5rem;
+  z-index: 4;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+.envelope-letter {
+  position: absolute;
+  top: 20px;
+  left: 10%;
+  width: 80%;
+  height: 60%;
+  background: #fff;
+  border-radius: 4px;
+  z-index: 1;
+  transition: transform 0.6s ease-out 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Caveat', cursive;
+  color: #ff6b8a;
+  font-size: 1rem;
+}
+.envelope.open .envelope-letter {
+  transform: translateY(-60px);
+}
 </style>
 </head>
 <body>
@@ -316,8 +481,14 @@ body {
 <!-- Start overlay -->
 <div class="start-overlay" id="startOverlay">
   <h1>A Valentine for Olivia</h1>
-  <p style="color: rgba(255,255,255,0.7); margin-bottom: 30px; font-size: 1.1rem;">Tap to begin</p>
-  <button class="start-btn" onclick="startExperience()">Open My Heart</button>
+  <div class="envelope" id="envelope" onclick="openEnvelope()">
+    <div class="envelope-back"></div>
+    <div class="envelope-letter">For You</div>
+    <div class="envelope-flap"></div>
+    <div class="envelope-front"></div>
+    <div class="envelope-heart">💌</div>
+  </div>
+  <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px; font-size: 1.1rem;">Tap the envelope</p>
 </div>
 
 <!-- Chat background -->
@@ -332,9 +503,17 @@ body {
 <div class="content">
   <!-- Opening -->
   <section class="opening">
+    <div class="flag-love">
+      <span class="flag">🇩🇰</span>
+      <span class="flag">🇰🇪</span>
+      <span class="flag">🇦🇺</span>
+      <span class="heart-between">❤️</span>
+      <span class="flag">🇺🇸</span>
+      <span class="flag">🇵🇱</span>
+      <span class="flag">🇮🇹</span>
+    </div>
     <h1>Olivia</h1>
     <p class="subtitle">Every message, every moment, every memory...</p>
-    <div class="scroll-hint">scroll down</div>
   </section>
 
   <!-- Photo sections -->
@@ -342,6 +521,13 @@ body {
     <div class="photo-card" style="--rotate: 2deg;">
       <img src="0031_%23%23%23%20copy.jpg" alt="Us">
       <div class="heart-burst">being us</div>
+    </div>
+  </section>
+
+  <section class="quote-section">
+    <div class="pull-quote">
+      You know the only cure for all this hatred? Cuddling in bed. Scientific fact. Read it in The Lancet.
+      <span class="who">- Olivia</span>
     </div>
   </section>
 
@@ -377,6 +563,13 @@ body {
     <div class="photo-card" style="--rotate: -3deg;">
       <img src="WhatsApp%20Image%202026-02-05%20at%2010.43.41.jpeg" alt="Us">
       <div class="heart-burst">with you</div>
+    </div>
+  </section>
+
+  <section class="quote-section">
+    <div class="pull-quote">
+      Thanks for a really cozy day. And letting me meet Huw and Hope, I really loved being part of the little unit there at the table.
+      <span class="who">- Olivia</span>
     </div>
   </section>
 
@@ -422,6 +615,13 @@ body {
     </div>
   </section>
 
+  <section class="quote-section">
+    <div class="pull-quote">
+      Greedy piggu
+      <span class="who">- Olivia</span>
+    </div>
+  </section>
+
   <section class="photo-section">
     <div class="photo-card" style="--rotate: 2deg;">
       <img src="WhatsApp%20Image%202026-01-19%20at%2009.46.04.jpeg" alt="Us">
@@ -445,6 +645,12 @@ body {
   <section class="closing">
     <h2>"Is this our first movie together?"</h2>
     <div class="hearts-final">Happy Valentine's Day</div>
+    <div class="qr-section">
+      <p>Our Playlist</p>
+      <img id="qrCode" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://open.spotify.com/playlist/7dsBOqkz3DSYcTUF5XG9zX?si=8dcf5a85d7fb4370" alt="Scan for our playlist">
+      <br><br>
+      <a href="https://open.spotify.com/playlist/7dsBOqkz3DSYcTUF5XG9zX?si=8dcf5a85d7fb4370" target="_blank" class="playlist-btn">Open Playlist</a>
+    </div>
   </section>
 </div>
 
@@ -645,6 +851,14 @@ function toggleMusic() {
     musicBtn.textContent = '🎵';
   }
   musicPlaying = !musicPlaying;
+}
+
+// Envelope animation
+function openEnvelope() {
+  const envelope = document.getElementById('envelope');
+  if (envelope.classList.contains('open')) return;
+  envelope.classList.add('open');
+  setTimeout(startExperience, 1200);
 }
 
 // Start experience
